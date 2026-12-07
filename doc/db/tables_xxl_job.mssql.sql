@@ -17,7 +17,7 @@ CREATE TABLE xxl_job_group
 (
     id           INT            NOT NULL IDENTITY(100,1),
     app_name     NVARCHAR(64)   NOT NULL,
-    title        NVARCHAR(12)   NOT NULL,
+    title        NVARCHAR(64)   NOT NULL,
     address_type TINYINT        NOT NULL DEFAULT 0,
     address_list NVARCHAR(MAX),
     update_time  DATETIME2      DEFAULT NULL,
@@ -123,7 +123,7 @@ CREATE TABLE xxl_job_info
     misfire_strategy          NVARCHAR(50)   NOT NULL DEFAULT 'DO_NOTHING',
     executor_route_strategy   NVARCHAR(50)   DEFAULT NULL,
     executor_handler          NVARCHAR(255)  DEFAULT NULL,
-    executor_param            NVARCHAR(512)  DEFAULT NULL,
+    executor_param            NVARCHAR(MAX)  DEFAULT NULL,
     executor_block_strategy   NVARCHAR(50)   DEFAULT NULL,
     executor_timeout          INT            NOT NULL DEFAULT 0,
     executor_fail_retry_count INT            NOT NULL DEFAULT 0,
@@ -357,7 +357,7 @@ CREATE TABLE xxl_job_log
     job_id                    INT            NOT NULL,
     executor_address          NVARCHAR(255)  DEFAULT NULL,
     executor_handler          NVARCHAR(255)  DEFAULT NULL,
-    executor_param            NVARCHAR(512)  DEFAULT NULL,
+    executor_param            NVARCHAR(MAX)  DEFAULT NULL,
     executor_sharding_param   NVARCHAR(20)   DEFAULT NULL,
     executor_fail_retry_count INT            NOT NULL DEFAULT 0,
     trigger_time              DATETIME2      DEFAULT NULL,
@@ -372,8 +372,8 @@ CREATE TABLE xxl_job_log
 
 CREATE INDEX I_trigger_time ON xxl_job_log (trigger_time);
 CREATE INDEX I_handle_code ON xxl_job_log (handle_code);
-CREATE INDEX I_jobid_jobgroup ON xxl_job_log (job_id, job_group);
-CREATE INDEX I_job_id ON xxl_job_log (job_id);
+CREATE INDEX I_jobgroup ON xxl_job_log (job_group);
+CREATE INDEX I_jobid ON xxl_job_log (job_id);
 
 EXEC sys.sp_addextendedproperty
     @level0type = N'schema', @level0name = N'dbo',
@@ -621,11 +621,11 @@ INSERT INTO xxl_job_info(id, job_group, job_desc, add_time, update_time, author,
 VALUES (1, 1, '示例任务01', GETDATE(), GETDATE(), 'XXL', '', 'CRON', '0 0 0 * * ? *',
         'DO_NOTHING', 'FIRST', 'demoJobHandler', '', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         GETDATE(), ''),
-       (2, 2, 'Ollama示例任务01', GETDATE(), GETDATE(), 'XXL', '', 'NONE', '',
+       (2, 2, 'Ollama示例任务', GETDATE(), GETDATE(), 'XXL', '', 'NONE', '',
         'DO_NOTHING', 'FIRST', 'ollamaJobHandler', '{
-    "input": "慢SQL问题分析思路",
+    "input": "Java实现二叉树层序遍历",
     "prompt": "你是一个研发工程师，擅长解决技术类问题。",
-    "model": "qwen3:0.6b"
+    "model": "qwen3.5:0.8b"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         GETDATE(), ''),
        (3, 2, 'Dify示例任务', GETDATE(), GETDATE(), 'XXL', '', 'NONE', '',
@@ -636,6 +636,12 @@ VALUES (1, 1, '示例任务01', GETDATE(), GETDATE(), 'XXL', '', 'CRON', '0 0 0 
     "user": "xxl-job",
     "baseUrl": "http://localhost/v1",
     "apiKey": "app-OUVgNUOQRIMokfmuJvBJoUTN"
+}', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
+        GETDATE(), ''),
+       (4, 2, 'OpenClaw示例任务', GETDATE(), GETDATE(), 'XXL', '', 'NONE', '',
+        'DO_NOTHING', 'FIRST', 'openClawJobHandler', '{
+    "input": "查看下上海今天得天气，给出出游建议",
+    "prompt": "你是一个出游助手，擅长做旅游规划"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         GETDATE(), '');
 

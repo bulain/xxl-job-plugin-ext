@@ -13,7 +13,7 @@ CREATE TABLE xxl_job_group
 (
     id           SERIAL       NOT NULL,
     app_name     varchar(64)  NOT NULL,
-    title        varchar(12)  NOT NULL,
+    title        varchar(64)  NOT NULL,
     address_type SMALLINT     NOT NULL DEFAULT 0,
     address_list TEXT,
     update_time  TIMESTAMP    DEFAULT NULL,
@@ -30,7 +30,7 @@ COMMENT ON COLUMN xxl_job_group.address_list IS '执行器地址列表，多地�
 
 CREATE TABLE xxl_job_registry
 (
-    id             SERIAL        NOT NULL,
+    id             BIGSERIAL     NOT NULL,
     registry_group varchar(50)   NOT NULL,
     registry_key   varchar(255)  NOT NULL,
     registry_value varchar(255)  NOT NULL,
@@ -63,7 +63,7 @@ CREATE TABLE xxl_job_info
     misfire_strategy          varchar(50)   NOT NULL DEFAULT 'DO_NOTHING',
     executor_route_strategy   varchar(50)   DEFAULT NULL,
     executor_handler          varchar(255)  DEFAULT NULL,
-    executor_param            varchar(512)  DEFAULT NULL,
+    executor_param            text  DEFAULT NULL,
     executor_block_strategy   varchar(50)   DEFAULT NULL,
     executor_timeout          INTEGER       NOT NULL DEFAULT 0,
     executor_fail_retry_count INTEGER       NOT NULL DEFAULT 0,
@@ -136,7 +136,7 @@ CREATE TABLE xxl_job_log
     job_id                    INTEGER       NOT NULL,
     executor_address          varchar(255)  DEFAULT NULL,
     executor_handler          varchar(255)  DEFAULT NULL,
-    executor_param            varchar(512)  DEFAULT NULL,
+    executor_param            text  DEFAULT NULL,
     executor_sharding_param   varchar(20)   DEFAULT NULL,
     executor_fail_retry_count INTEGER       NOT NULL DEFAULT 0,
     trigger_time              TIMESTAMP     DEFAULT NULL,
@@ -152,8 +152,8 @@ select setval('xxl_job_log_id_seq', 100);
 
 CREATE INDEX I_trigger_time ON xxl_job_log (trigger_time);
 CREATE INDEX I_handle_code ON xxl_job_log (handle_code);
-CREATE INDEX I_jobid_jobgroup ON xxl_job_log (job_id, job_group);
-CREATE INDEX I_job_id ON xxl_job_log (job_id);
+CREATE INDEX I_jobgroup ON xxl_job_log (job_group);
+CREATE INDEX I_jobid ON xxl_job_log (job_id);
 
 COMMENT ON TABLE xxl_job_log IS '调度日志';
 COMMENT ON COLUMN xxl_job_log.id IS '调度主键ID';
@@ -241,11 +241,11 @@ INSERT INTO xxl_job_info(id, job_group, job_desc, add_time, update_time, author,
 VALUES (1, 1, '示例任务01', now(), now(), 'XXL', '', 'CRON', '0 0 0 * * ? *',
         'DO_NOTHING', 'FIRST', 'demoJobHandler', '', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         now(), ''),
-       (2, 2, 'Ollama示例任务01', now(), now(), 'XXL', '', 'NONE', '',
+       (2, 2, 'Ollama示例任务', now(), now(), 'XXL', '', 'NONE', '',
         'DO_NOTHING', 'FIRST', 'ollamaJobHandler', '{
-    "input": "慢SQL问题分析思路",
+    "input": "Java实现二叉树层序遍历",
     "prompt": "你是一个研发工程师，擅长解决技术类问题。",
-    "model": "qwen3:0.6b"
+    "model": "qwen3.5:0.8b"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         now(), ''),
        (3, 2, 'Dify示例任务', now(), now(), 'XXL', '', 'NONE', '',
@@ -256,6 +256,12 @@ VALUES (1, 1, '示例任务01', now(), now(), 'XXL', '', 'CRON', '0 0 0 * * ? *'
     "user": "xxl-job",
     "baseUrl": "http://localhost/v1",
     "apiKey": "app-OUVgNUOQRIMokfmuJvBJoUTN"
+}', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
+        now(), ''),
+       (4, 2, 'OpenClaw示例任务', now(), now(), 'XXL', '', 'NONE', '',
+        'DO_NOTHING', 'FIRST', 'openClawJobHandler', '{
+    "input": "查看下上海今天得天气，给出出游建议",
+    "prompt": "你是一个出游助手，擅长做旅游规划"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         now(), '');
 

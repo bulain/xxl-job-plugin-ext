@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xxl.job.admin.mapper.XxlJobInfoMapper">
+<mapper namespace="com.xxl.job.admin.business.mapper.XxlJobInfoMapper">
 
-    <resultMap id="XxlJobInfo" type="com.xxl.job.admin.model.XxlJobInfo">
+    <resultMap id="XxlJobInfo" type="com.xxl.job.admin.business.model.XxlJobInfo">
         <result column="ID" property="id"/>
 
         <result column="JOB_GROUP" property="jobGroup"/>
@@ -111,7 +111,7 @@
         </where>
     </select>
 
-    <insert id="save" parameterType="com.xxl.job.admin.model.XxlJobInfo" useGeneratedKeys="true" keyProperty="id" keyColumn="ID">
+    <insert id="save" parameterType="com.xxl.job.admin.business.model.XxlJobInfo" useGeneratedKeys="true" keyProperty="id" keyColumn="ID">
         INSERT INTO XXL_JOB_INFO (
         JOB_GROUP,
         JOB_DESC,
@@ -169,7 +169,7 @@
         WHERE t.ID = #{id}
     </select>
 
-    <update id="update" parameterType="com.xxl.job.admin.model.XxlJobInfo">
+    <update id="update" parameterType="com.xxl.job.admin.business.model.XxlJobInfo">
         UPDATE XXL_JOB_INFO
         SET JOB_GROUP                 = #{jobGroup},
             JOB_DESC                  = #{jobDesc},
@@ -223,7 +223,7 @@
         OFFSET 0 ROWS FETCH NEXT #{pagesize} ROWS ONLY
     </select>
 
-    <update id="scheduleUpdate" parameterType="com.xxl.job.admin.model.XxlJobInfo">
+    <update id="scheduleUpdate" parameterType="com.xxl.job.admin.business.model.XxlJobInfo">
         UPDATE XXL_JOB_INFO
         SET TRIGGER_LAST_TIME = #{triggerLastTime},
             TRIGGER_NEXT_TIME = #{triggerNextTime}
@@ -256,5 +256,39 @@
         </where>
         ORDER BY ID DESC
     </select>
+
+    <update id="scheduleBatchUpdate" parameterType="java.util.List">
+        UPDATE XXL_JOB_INFO
+        SET
+            TRIGGER_LAST_TIME = CASE ID
+            <foreach collection="list" item="item" separator=" ">
+                WHEN #{item.id} THEN #{item.triggerLastTime}
+            </foreach>
+            ELSE TRIGGER_LAST_TIME
+            END,
+            TRIGGER_NEXT_TIME = CASE ID
+            <foreach collection="list" item="item" separator=" ">
+                WHEN #{item.id} THEN #{item.triggerNextTime}
+            </foreach>
+            ELSE TRIGGER_NEXT_TIME
+            END,
+            TRIGGER_STATUS = CASE ID
+            <foreach collection="list" item="item" separator=" ">
+                WHEN #{item.id} THEN
+                <choose>
+                    <when test="item.triggerStatus gte 0">
+                        #{item.triggerStatus}
+                    </when>
+                    <otherwise>TRIGGER_STATUS</otherwise>
+                </choose>
+            </foreach>
+            ELSE TRIGGER_STATUS
+            END
+        WHERE ID IN
+            <foreach collection="list" item="item" open="(" separator="," close=")">
+                #{item.id}
+            </foreach>
+            AND TRIGGER_STATUS = 1
+    </update>
 
 </mapper>

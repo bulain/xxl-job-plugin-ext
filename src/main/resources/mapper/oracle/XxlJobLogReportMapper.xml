@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xxl.job.admin.mapper.XxlJobLogReportMapper">
+<mapper namespace="com.xxl.job.admin.business.mapper.XxlJobLogReportMapper">
 
-    <resultMap id="XxlJobLogReport" type="com.xxl.job.admin.model.XxlJobLogReport">
+    <resultMap id="XxlJobLogReport" type="com.xxl.job.admin.business.model.XxlJobLogReport">
         <result column="ID" property="id"/>
         <result column="TRIGGER_DAY" property="triggerDay"/>
         <result column="RUNNING_COUNT" property="runningCount"/>
         <result column="SUC_COUNT" property="sucCount"/>
         <result column="FAIL_COUNT" property="failCount"/>
+        <result column="UPDATE_TIME" property="updateTime"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -16,17 +17,19 @@
         t.TRIGGER_DAY,
         t.RUNNING_COUNT,
         t.SUC_COUNT,
-        t.FAIL_COUNT
+        t.FAIL_COUNT,
+        t.UPDATE_TIME
     </sql>
 
-    <insert id="saveOrUpdate" parameterType="com.xxl.job.admin.model.XxlJobLogReport">
+    <insert id="saveOrUpdate" parameterType="com.xxl.job.admin.business.model.XxlJobLogReport">
         MERGE INTO XXL_JOB_LOG_REPORT t
         USING (
             SELECT
             #{triggerDay} AS TRIGGER_DAY,
             #{runningCount} AS RUNNING_COUNT,
             #{sucCount} AS SUC_COUNT,
-            #{failCount} AS FAIL_COUNT
+            #{failCount} AS FAIL_COUNT,
+            #{updateTime} AS UPDATE_TIME
             FROM DUAL
         ) s
         ON (t.TRIGGER_DAY = s.TRIGGER_DAY)
@@ -34,10 +37,11 @@
             UPDATE SET
                 t.RUNNING_COUNT = s.RUNNING_COUNT,
                 t.SUC_COUNT = s.SUC_COUNT,
-                t.FAIL_COUNT = s.FAIL_COUNT
+                t.FAIL_COUNT = s.FAIL_COUNT,
+                t.UPDATE_TIME = s.UPDATE_TIME
         WHEN NOT MATCHED THEN
-            INSERT (TRIGGER_DAY, RUNNING_COUNT, SUC_COUNT, FAIL_COUNT)
-            VALUES (s.TRIGGER_DAY, s.RUNNING_COUNT, s.SUC_COUNT, s.FAIL_COUNT)
+            INSERT (TRIGGER_DAY, RUNNING_COUNT, SUC_COUNT, FAIL_COUNT, UPDATE_TIME)
+            VALUES (s.TRIGGER_DAY, s.RUNNING_COUNT, s.SUC_COUNT, s.FAIL_COUNT, s.UPDATE_TIME)
     </insert>
 
     <select id="queryLogReport" resultMap="XxlJobLogReport">

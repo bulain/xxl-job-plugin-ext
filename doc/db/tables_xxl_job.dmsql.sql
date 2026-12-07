@@ -10,7 +10,7 @@ CREATE TABLE xxl_job_group
 (
     id           INT          IDENTITY(100, 1) NOT NULL,
     app_name     NVARCHAR(64)  NOT NULL,
-    title        NVARCHAR(12)  NOT NULL,
+    title        NVARCHAR(64)  NOT NULL,
     address_type INT          DEFAULT 0 NOT NULL,
     address_list VARCHAR(4000),
     update_time  TIMESTAMP,
@@ -27,7 +27,7 @@ COMMENT ON COLUMN xxl_job_group.update_time IS '更新时间';
 
 CREATE TABLE xxl_job_registry
 (
-    id             INT          IDENTITY(100, 1) NOT NULL,
+    id             BIGINT        IDENTITY(100, 1) NOT NULL,
     registry_group VARCHAR(50)  NOT NULL,
     registry_key   VARCHAR(255) NOT NULL,
     registry_value VARCHAR(255) NOT NULL,
@@ -60,7 +60,7 @@ CREATE TABLE xxl_job_info
     misfire_strategy          VARCHAR(50)  DEFAULT 'DO_NOTHING' NOT NULL,
     executor_route_strategy   VARCHAR(50),
     executor_handler          VARCHAR(255),
-    executor_param            NVARCHAR(512),
+    executor_param            CLOB,
     executor_block_strategy   VARCHAR(50),
     executor_timeout          INT          DEFAULT 0 NOT NULL,
     executor_fail_retry_count INT          DEFAULT 0 NOT NULL,
@@ -131,7 +131,7 @@ CREATE TABLE xxl_job_log
     job_id                    INT          NOT NULL,
     executor_address          VARCHAR(255),
     executor_handler          VARCHAR(255),
-    executor_param            VARCHAR(512),
+    executor_param            CLOB,
     executor_sharding_param   VARCHAR(20),
     executor_fail_retry_count INT          DEFAULT 0 NOT NULL,
     trigger_time              TIMESTAMP,
@@ -146,8 +146,8 @@ CREATE TABLE xxl_job_log
 
 CREATE INDEX I_trigger_time ON xxl_job_log (trigger_time);
 CREATE INDEX I_handle_code ON xxl_job_log (handle_code);
-CREATE INDEX I_jobid_jobgroup ON xxl_job_log (job_id, job_group);
-CREATE INDEX I_job_id ON xxl_job_log (job_id);
+CREATE INDEX I_jobgroup ON xxl_job_log (job_group);
+CREATE INDEX I_jobid ON xxl_job_log (job_id);
 
 COMMENT ON TABLE xxl_job_log IS '调度日志';
 COMMENT ON COLUMN xxl_job_log.id IS '调度主键ID';
@@ -244,11 +244,11 @@ INSERT INTO xxl_job_info (id, job_group, job_desc, add_time, update_time, author
                          executor_handler, executor_param, executor_block_strategy, executor_timeout,
                          executor_fail_retry_count, glue_type, glue_source, glue_remark, glue_updatetime,
                          child_jobid)
-VALUES (2, 2, 'Ollama示例任务01', SYSDATE, SYSDATE, 'XXL', '', 'NONE', '',
+VALUES (2, 2, 'Ollama示例任务', SYSDATE, SYSDATE, 'XXL', '', 'NONE', '',
         'DO_NOTHING', 'FIRST', 'ollamaJobHandler', '{
-    "input": "慢SQL问题分析思路",
+    "input": "Java实现二叉树层序遍历",
     "prompt": "你是一个研发工程师，擅长解决技术类问题。",
-    "model": "qwen3:0.6b"
+    "model": "qwen3.5:0.8b"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         SYSDATE, '');
 INSERT INTO xxl_job_info (id, job_group, job_desc, add_time, update_time, author, alarm_email,
@@ -264,6 +264,17 @@ VALUES (3, 2, 'Dify示例任务', SYSDATE, SYSDATE, 'XXL', '', 'NONE', '',
     "user": "xxl-job",
     "baseUrl": "http://localhost/v1",
     "apiKey": "app-OUVgNUOQRIMokfmuJvBJoUTN"
+}', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
+        SYSDATE, '');
+INSERT INTO xxl_job_info (id, job_group, job_desc, add_time, update_time, author, alarm_email,
+                         schedule_type, schedule_conf, misfire_strategy, executor_route_strategy,
+                         executor_handler, executor_param, executor_block_strategy, executor_timeout,
+                         executor_fail_retry_count, glue_type, glue_source, glue_remark, glue_updatetime,
+                         child_jobid)
+VALUES (4, 2, 'OpenClaw示例任务', SYSDATE, SYSDATE, 'XXL', '', 'NONE', '',
+        'DO_NOTHING', 'FIRST', 'openClawJobHandler', '{
+    "input": "查看下上海今天得天气，给出出游建议",
+    "prompt": "你是一个出游助手，擅长做旅游规划"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         SYSDATE, '');
 SET IDENTITY_INSERT xxl_job_info OFF;
