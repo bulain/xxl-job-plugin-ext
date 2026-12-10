@@ -4,13 +4,6 @@
 -- SQL Server 2012+
 --
 
-IF DB_ID('xxl_job') IS NULL
-    CREATE DATABASE xxl_job;
-GO
-
-USE xxl_job;
-GO
-
 -- —————————————————————— job group and registry ——————————————————
 
 CREATE TABLE xxl_job_group
