@@ -151,6 +151,9 @@
         SET HANDLE_TIME = #{handleTime},
             HANDLE_CODE = #{handleCode},
             HANDLE_MSG = #{handleMsg}
+            <if test="handleCode == 200">
+            , ALARM_STATUS = 1
+            </if>
         WHERE ID = #{id}
     </update>
 
@@ -215,12 +218,9 @@
     <select id="findFailJobLogIds" resultType="long">
         SELECT ID
         FROM XXL_JOB_LOG
-        WHERE NOT (
-            (TRIGGER_CODE in (0, 200) AND HANDLE_CODE = 0)
-                OR
-            (HANDLE_CODE = 200)
-            )
-          AND ALARM_STATUS = 0
+        WHERE ALARM_STATUS = 0
+          AND HANDLE_CODE != 200
+          AND (HANDLE_CODE != 0 OR TRIGGER_CODE NOT IN (0, 200))
         ORDER BY ID ASC
         OFFSET 0 ROWS FETCH NEXT #{pagesize} ROWS ONLY
     </select>

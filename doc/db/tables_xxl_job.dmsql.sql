@@ -10,9 +10,10 @@ CREATE TABLE xxl_job_group
 (
     id           INT          IDENTITY(100, 1) NOT NULL,
     app_name     NVARCHAR(64)  NOT NULL,
-    title        NVARCHAR(64)  NOT NULL,
+    name         NVARCHAR(64)  NOT NULL,
     address_type INT          DEFAULT 0 NOT NULL,
     address_list VARCHAR(4000),
+    access_token VARCHAR(255),
     update_time  TIMESTAMP,
     PRIMARY KEY (id)
 );
@@ -20,9 +21,11 @@ CREATE TABLE xxl_job_group
 COMMENT ON TABLE xxl_job_group IS '执行器';
 COMMENT ON COLUMN xxl_job_group.id IS '执行器主键ID';
 COMMENT ON COLUMN xxl_job_group.app_name IS '执行器AppName';
-COMMENT ON COLUMN xxl_job_group.title IS '执行器名称';
+COMMENT ON COLUMN xxl_job_group.name IS '执行器名称';
 COMMENT ON COLUMN xxl_job_group.address_type IS '执行器地址类型：0=自动注册、1=手动录入';
 COMMENT ON COLUMN xxl_job_group.address_list IS '执行器地址列表，多地址逗号分隔';
+COMMENT ON COLUMN xxl_job_group.access_token IS '执行器AccessToken';
+CREATE UNIQUE INDEX i_app_name ON xxl_job_group (app_name);
 COMMENT ON COLUMN xxl_job_group.update_time IS '更新时间';
 
 CREATE TABLE xxl_job_registry
@@ -50,7 +53,7 @@ CREATE TABLE xxl_job_info
 (
     id                        INT          IDENTITY(100, 1) NOT NULL,
     job_group                 INT          NOT NULL,
-    job_desc                  NVARCHAR(255) NOT NULL,
+    name                      NVARCHAR(255) NOT NULL,
     add_time                  TIMESTAMP,
     update_time               TIMESTAMP,
     author                    NVARCHAR(64),
@@ -78,7 +81,7 @@ CREATE TABLE xxl_job_info
 COMMENT ON TABLE xxl_job_info IS '任务信息表';
 COMMENT ON COLUMN xxl_job_info.id IS '任务主键ID';
 COMMENT ON COLUMN xxl_job_info.job_group IS '执行器主键ID';
-COMMENT ON COLUMN xxl_job_info.job_desc IS '任务描述';
+COMMENT ON COLUMN xxl_job_info.name IS '任务名称';
 COMMENT ON COLUMN xxl_job_info.add_time IS '创建时间';
 COMMENT ON COLUMN xxl_job_info.update_time IS '更新时间';
 COMMENT ON COLUMN xxl_job_info.author IS '作者';
@@ -148,6 +151,7 @@ CREATE INDEX I_trigger_time ON xxl_job_log (trigger_time);
 CREATE INDEX I_handle_code ON xxl_job_log (handle_code);
 CREATE INDEX I_jobgroup ON xxl_job_log (job_group);
 CREATE INDEX I_jobid ON xxl_job_log (job_id);
+CREATE INDEX i_alarm_status ON xxl_job_log (alarm_status);
 
 COMMENT ON TABLE xxl_job_log IS '调度日志';
 COMMENT ON COLUMN xxl_job_log.id IS '调度主键ID';
@@ -164,7 +168,7 @@ COMMENT ON COLUMN xxl_job_log.trigger_msg IS '调度-日志';
 COMMENT ON COLUMN xxl_job_log.handle_time IS '执行-时间';
 COMMENT ON COLUMN xxl_job_log.handle_code IS '执行-状态';
 COMMENT ON COLUMN xxl_job_log.handle_msg IS '执行-日志';
-COMMENT ON COLUMN xxl_job_log.alarm_status IS '告警状态：0-默认、1-无需告警、2-告警成功、3-告警失败';
+COMMENT ON COLUMN xxl_job_log.alarm_status IS '告警状态：0-默认、-1=锁定状态、1-无需告警、2-告警成功、3-告警失败';
 
 CREATE TABLE xxl_job_log_report
 (
@@ -224,14 +228,14 @@ COMMENT ON COLUMN xxl_job_user.permission IS '权限：执行器ID列表，多�
 -- —————————————————————— for default data ——————————————————
 
 SET IDENTITY_INSERT xxl_job_group ON;
-INSERT INTO xxl_job_group (id, app_name, title, address_type, address_list, update_time)
-VALUES (1, 'xxl-job-executor-sample', '通用执行器Sample', 0, NULL, SYSDATE);
-INSERT INTO xxl_job_group (id, app_name, title, address_type, address_list, update_time)
-VALUES (2, 'xxl-job-executor-sample-ai', 'AI执行器Sample', 0, NULL, SYSDATE);
+INSERT INTO xxl_job_group (id, app_name, name, address_type, address_list, access_token, update_time)
+VALUES (1, 'xxl-job-executor-sample', '通用执行器Sample', 0, NULL, 'default_token', SYSDATE);
+INSERT INTO xxl_job_group (id, app_name, name, address_type, address_list, access_token, update_time)
+VALUES (2, 'xxl-job-executor-sample-ai', 'AI执行器Sample', 0, NULL, 'default_token', SYSDATE);
 SET IDENTITY_INSERT xxl_job_group OFF;
 
 SET IDENTITY_INSERT xxl_job_info ON;
-INSERT INTO xxl_job_info (id, job_group, job_desc, add_time, update_time, author, alarm_email,
+INSERT INTO xxl_job_info (id, job_group, name, add_time, update_time, author, alarm_email,
                          schedule_type, schedule_conf, misfire_strategy, executor_route_strategy,
                          executor_handler, executor_param, executor_block_strategy, executor_timeout,
                          executor_fail_retry_count, glue_type, glue_source, glue_remark, glue_updatetime,
@@ -239,7 +243,7 @@ INSERT INTO xxl_job_info (id, job_group, job_desc, add_time, update_time, author
 VALUES (1, 1, '示例任务01', SYSDATE, SYSDATE, 'XXL', '', 'CRON', '0 0 0 * * ? *',
         'DO_NOTHING', 'FIRST', 'demoJobHandler', '', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         SYSDATE, '');
-INSERT INTO xxl_job_info (id, job_group, job_desc, add_time, update_time, author, alarm_email,
+INSERT INTO xxl_job_info (id, job_group, name, add_time, update_time, author, alarm_email,
                          schedule_type, schedule_conf, misfire_strategy, executor_route_strategy,
                          executor_handler, executor_param, executor_block_strategy, executor_timeout,
                          executor_fail_retry_count, glue_type, glue_source, glue_remark, glue_updatetime,
@@ -251,7 +255,7 @@ VALUES (2, 2, 'Ollama示例任务', SYSDATE, SYSDATE, 'XXL', '', 'NONE', '',
     "model": "qwen3.5:0.8b"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         SYSDATE, '');
-INSERT INTO xxl_job_info (id, job_group, job_desc, add_time, update_time, author, alarm_email,
+INSERT INTO xxl_job_info (id, job_group, name, add_time, update_time, author, alarm_email,
                          schedule_type, schedule_conf, misfire_strategy, executor_route_strategy,
                          executor_handler, executor_param, executor_block_strategy, executor_timeout,
                          executor_fail_retry_count, glue_type, glue_source, glue_remark, glue_updatetime,
@@ -266,7 +270,7 @@ VALUES (3, 2, 'Dify示例任务', SYSDATE, SYSDATE, 'XXL', '', 'NONE', '',
     "apiKey": "app-OUVgNUOQRIMokfmuJvBJoUTN"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         SYSDATE, '');
-INSERT INTO xxl_job_info (id, job_group, job_desc, add_time, update_time, author, alarm_email,
+INSERT INTO xxl_job_info (id, job_group, name, add_time, update_time, author, alarm_email,
                          schedule_type, schedule_conf, misfire_strategy, executor_route_strategy,
                          executor_handler, executor_param, executor_block_strategy, executor_timeout,
                          executor_fail_retry_count, glue_type, glue_source, glue_remark, glue_updatetime,

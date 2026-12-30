@@ -67,8 +67,8 @@ xxl-job/
 ├── plugins/
 │   ├── checker-qual-3.48.3.jar
 │   ├── postgresql-42.7.5.jar
-│   └── xxl-job-plugin-ext-3.4.2.jar
-└── xxl-job-admin-3.4.2.jar
+│   └── xxl-job-plugin-ext-3.5.0.jar
+└── xxl-job-admin-3.5.0.jar
 ```
 
 #### 3.2配置数据库链接信息
@@ -99,7 +99,7 @@ spring.datasource.driver-class-name=org.postgresql.Driver
 
 ```shell
 cd xxl-job/
-java -Xmx2048m -Dloader.path=./plugins/ -jar xxl-job-admin-3.4.2.jar --spring.config.location=file:./conf/application.properties --logging.config=file:./conf/logback.xml
+java -Xmx2048m -Dloader.path=./plugins/ -jar xxl-job-admin-3.5.0.jar --spring.config.location=file:./conf/application.properties --logging.config=file:./conf/logback.xml
 ```
 
 
@@ -116,8 +116,8 @@ xxl-job/
 │   └── logback.xml
 ├── plugins/
 │   ├── mssql-jdbc-12.8.1.jre11.jar
-│   └── xxl-job-plugin-ext-3.4.2.jar
-└── xxl-job-admin-3.4.2.jar
+│   └── xxl-job-plugin-ext-3.5.0.jar
+└── xxl-job-admin-3.5.0.jar
 ```
 
 #### 4.2配置数据库链接信息
@@ -148,7 +148,7 @@ spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
 
 ```shell
 cd xxl-job/
-java -Xmx2048m -Dloader.path=./plugins/ -jar xxl-job-admin-3.4.2.jar --spring.config.location=file:./conf/application.properties --logging.config=file:./conf/logback.xml
+java -Xmx2048m -Dloader.path=./plugins/ -jar xxl-job-admin-3.5.0.jar --spring.config.location=file:./conf/application.properties --logging.config=file:./conf/logback.xml
 ```
 
 ### 5.插件配置 - oracle
@@ -164,8 +164,8 @@ xxl-job/
 │   └── logback.xml
 ├── plugins/
 │   ├── ojdbc8-23.5.0.24.07.jar
-│   └── xxl-job-plugin-ext-3.4.2.jar
-└── xxl-job-admin-3.4.2.jar
+│   └── xxl-job-plugin-ext-3.5.0.jar
+└── xxl-job-admin-3.5.0.jar
 ```
 
 #### 5.2配置数据库链接信息
@@ -196,7 +196,7 @@ spring.datasource.driver-class-name=oracle.jdbc.OracleDriver
 
 ```shell
 cd xxl-job/
-java -Xmx2048m -Dloader.path=./plugins/ -jar xxl-job-admin-3.4.2.jar --spring.config.location=file:./conf/application.properties --logging.config=file:./conf/logback.xml
+java -Xmx2048m -Dloader.path=./plugins/ -jar xxl-job-admin-3.5.0.jar --spring.config.location=file:./conf/application.properties --logging.config=file:./conf/logback.xml
 ```
 
 #### 5.5达梦DM8说明
@@ -233,6 +233,12 @@ spring.datasource.username=xxl_job
 spring.datasource.password=******
 spring.datasource.driver-class-name=com.kingbase8.Driver
 ```
+
+### 5.7 3.4.2 升级至 3.5.0 说明
+
+从 3.4.2 升级需执行对应数据库升级脚本 `doc/db/upgrade_xxl_job_3.4.2_to_3.5.0.*.sql`（已完成 `xxl_job_group.title` -> `name`、`xxl_job_info.job_desc` -> `name` 字段重命名，新增 `xxl_job_group.access_token` 字段及 `i_app_name` 唯一索引、`xxl_job_log.i_alarm_status` 索引）。
+
+3.5.0 起 AccessToken 调整为执行器维度：调度中心不再使用 `xxl.job.accessToken` 配置；执行器需配置 `xxl.job.executor.accessToken`，并与调度中心 `xxl_job_group.access_token` 字段保持一致（升级脚本默认回填为 `default_token`）。执行器新增 `xxl.job.executor.glueenabled` 配置（默认 true）。
 
 # 6.许可证
 GNU GENERAL PUBLIC LICENSE

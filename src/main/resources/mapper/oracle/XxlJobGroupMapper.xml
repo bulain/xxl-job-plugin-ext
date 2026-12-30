@@ -6,45 +6,47 @@
     <resultMap id="XxlJobGroup" type="com.xxl.job.admin.business.model.XxlJobGroup">
         <result column="ID" property="id"/>
         <result column="APP_NAME" property="appname"/>
-        <result column="TITLE" property="title"/>
+        <result column="NAME" property="name"/>
         <result column="ADDRESS_TYPE" property="addressType"/>
         <result column="ADDRESS_LIST" property="addressList"/>
+        <result column="ACCESS_TOKEN" property="accessToken"/>
         <result column="UPDATE_TIME" property="updateTime"/>
     </resultMap>
 
     <sql id="Base_Column_List">
         t.ID,
         t.APP_NAME,
-        t.TITLE,
+        t.NAME,
         t.ADDRESS_TYPE,
         t.ADDRESS_LIST,
+        t.ACCESS_TOKEN,
         t.UPDATE_TIME
     </sql>
 
     <select id="findAll" resultMap="XxlJobGroup">
         SELECT <include refid="Base_Column_List"/>
         FROM XXL_JOB_GROUP t
-        ORDER BY t.APP_NAME, t.TITLE, t.ID ASC
+        ORDER BY t.APP_NAME, t.NAME, t.ID ASC
     </select>
 
     <select id="findByAddressType" parameterType="java.lang.Integer" resultMap="XxlJobGroup">
         SELECT <include refid="Base_Column_List"/>
         FROM XXL_JOB_GROUP t
         WHERE t.ADDRESS_TYPE = #{addressType}
-        ORDER BY t.APP_NAME, t.TITLE, t.ID ASC
+        ORDER BY t.APP_NAME, t.NAME, t.ID ASC
     </select>
 
     <insert id="save" parameterType="com.xxl.job.admin.business.model.XxlJobGroup" useGeneratedKeys="true" keyProperty="id" keyColumn="ID">
-        INSERT INTO XXL_JOB_GROUP (APP_NAME, TITLE, ADDRESS_TYPE, ADDRESS_LIST, UPDATE_TIME)
-        values ( #{appname}, #{title}, #{addressType}, #{addressList}, #{updateTime} )
+        INSERT INTO XXL_JOB_GROUP (APP_NAME, NAME, ADDRESS_TYPE, ADDRESS_LIST, ACCESS_TOKEN, UPDATE_TIME)
+        values ( #{appname}, #{name}, #{addressType}, #{addressList}, #{accessToken}, #{updateTime} )
     </insert>
 
     <update id="update" parameterType="com.xxl.job.admin.business.model.XxlJobGroup">
         UPDATE XXL_JOB_GROUP
-        SET APP_NAME     = #{appname},
-            TITLE        = #{title},
+        SET NAME         = #{name},
             ADDRESS_TYPE = #{addressType},
             ADDRESS_LIST = #{addressList},
+            ACCESS_TOKEN = #{accessToken},
             UPDATE_TIME  = #{updateTime}
         WHERE ID = #{id}
     </update>
@@ -61,6 +63,12 @@
         WHERE t.ID = #{id}
     </select>
 
+    <select id="loadByAppname" parameterType="java.lang.String" resultMap="XxlJobGroup">
+        SELECT <include refid="Base_Column_List"/>
+        FROM XXL_JOB_GROUP t
+        WHERE t.APP_NAME = #{appname}
+    </select>
+
     <select id="pageList" parameterType="java.util.HashMap" resultMap="XxlJobGroup">
         SELECT <include refid="Base_Column_List"/>
         FROM XXL_JOB_GROUP t
@@ -68,11 +76,11 @@
             <if test="appname != null and appname != ''">
                 AND t.APP_NAME like CONCAT(CONCAT('%', #{appname}), '%')
             </if>
-            <if test="title != null and title != ''">
-                AND t.TITLE like CONCAT(CONCAT('%', #{title}), '%')
+            <if test="name != null and name != ''">
+                AND t.NAME like CONCAT(CONCAT('%', #{name}), '%')
             </if>
         </where>
-        ORDER BY t.APP_NAME, t.TITLE, t.ID ASC
+        ORDER BY t.APP_NAME, t.NAME, t.ID ASC
         OFFSET #{offset} ROWS FETCH NEXT #{pagesize} ROWS ONLY
     </select>
 
@@ -83,8 +91,8 @@
             <if test="appname != null and appname != ''">
                 AND t.APP_NAME like CONCAT(CONCAT('%', #{appname}), '%')
             </if>
-            <if test="title != null and title != ''">
-                AND t.TITLE like CONCAT(CONCAT('%', #{title}), '%')
+            <if test="name != null and name != ''">
+                AND t.NAME like CONCAT(CONCAT('%', #{name}), '%')
             </if>
         </where>
     </select>

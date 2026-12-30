@@ -4,17 +4,22 @@
 -- SQL Server 2012+
 --
 
+BEGIN TRANSACTION;
+GO
+
 -- —————————————————————— job group and registry ——————————————————
 
 CREATE TABLE xxl_job_group
 (
     id           INT            NOT NULL IDENTITY(100,1),
     app_name     NVARCHAR(64)   NOT NULL,
-    title        NVARCHAR(64)   NOT NULL,
+    name         NVARCHAR(64)   NOT NULL,
     address_type TINYINT        NOT NULL DEFAULT 0,
     address_list NVARCHAR(MAX),
+    access_token NVARCHAR(255)  NULL,
     update_time  DATETIME2      DEFAULT NULL,
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    CONSTRAINT i_app_name UNIQUE (app_name)
 );
 
 EXEC sys.sp_addextendedproperty
@@ -37,7 +42,7 @@ EXEC sys.sp_addextendedproperty
 EXEC sys.sp_addextendedproperty
     @level0type = N'schema', @level0name = N'dbo',
     @level1type = N'table',  @level1name = N'xxl_job_group',
-    @level2type = N'column', @level2name = N'title',
+    @level2type = N'column', @level2name = N'name',
     @name = N'ms_description', @value = N'执行器名称'
     ;
 EXEC sys.sp_addextendedproperty
@@ -51,6 +56,12 @@ EXEC sys.sp_addextendedproperty
     @level1type = N'table',  @level1name = N'xxl_job_group',
     @level2type = N'column', @level2name = N'address_list',
     @name = N'ms_description', @value = N'执行器地址列表，多地址逗号分隔'
+    ;
+EXEC sys.sp_addextendedproperty
+    @level0type = N'schema', @level0name = N'dbo',
+    @level1type = N'table',  @level1name = N'xxl_job_group',
+    @level2type = N'column', @level2name = N'access_token',
+    @name = N'ms_description', @value = N'执行器AccessToken'
     ;
 
 CREATE TABLE xxl_job_registry
@@ -106,7 +117,7 @@ CREATE TABLE xxl_job_info
 (
     id                        INT            NOT NULL IDENTITY(100,1),
     job_group                 INT            NOT NULL,
-    job_desc                  NVARCHAR(255)  NOT NULL,
+    name                      NVARCHAR(255)  NOT NULL,
     add_time                  DATETIME2      DEFAULT NULL,
     update_time               DATETIME2      DEFAULT NULL,
     author                    NVARCHAR(64)   DEFAULT NULL,
@@ -151,8 +162,8 @@ EXEC sys.sp_addextendedproperty
 EXEC sys.sp_addextendedproperty
     @level0type = N'schema', @level0name = N'dbo',
     @level1type = N'table',  @level1name = N'xxl_job_info',
-    @level2type = N'column', @level2name = N'job_desc',
-    @name = N'ms_description', @value = N'任务描述'
+    @level2type = N'column', @level2name = N'name',
+    @name = N'ms_description', @value = N'任务名称'
     ;
 EXEC sys.sp_addextendedproperty
     @level0type = N'schema', @level0name = N'dbo',
@@ -359,7 +370,7 @@ CREATE TABLE xxl_job_log
     handle_time               DATETIME2      DEFAULT NULL,
     handle_code               INT            NOT NULL,
     handle_msg                NVARCHAR(MAX),
-    alarm_status              TINYINT        NOT NULL DEFAULT 0,
+    alarm_status              SMALLINT       NOT NULL DEFAULT 0,
     PRIMARY KEY (id)
 );
 
@@ -367,6 +378,7 @@ CREATE INDEX I_trigger_time ON xxl_job_log (trigger_time);
 CREATE INDEX I_handle_code ON xxl_job_log (handle_code);
 CREATE INDEX I_jobgroup ON xxl_job_log (job_group);
 CREATE INDEX I_jobid ON xxl_job_log (job_id);
+CREATE INDEX i_alarm_status ON xxl_job_log (alarm_status);
 
 EXEC sys.sp_addextendedproperty
     @level0type = N'schema', @level0name = N'dbo',
@@ -461,7 +473,7 @@ EXEC sys.sp_addextendedproperty
     @level0type = N'schema', @level0name = N'dbo',
     @level1type = N'table',  @level1name = N'xxl_job_log',
     @level2type = N'column', @level2name = N'alarm_status',
-    @name = N'ms_description', @value = N'告警状态：0-默认、1-无需告警、2-告警成功、3-告警失败'
+    @name = N'ms_description', @value = N'告警状态：0-默认、-1=锁定状态、1-无需告警、2-告警成功、3-告警失败'
     ;
 
 CREATE TABLE xxl_job_log_report
@@ -598,15 +610,15 @@ EXEC sys.sp_addextendedproperty
 
 SET IDENTITY_INSERT xxl_job_group ON;
 
-INSERT INTO xxl_job_group(id, app_name, title, address_type, address_list, update_time)
-VALUES (1, 'xxl-job-executor-sample', '通用执行器Sample', 0, NULL, GETDATE()),
-       (2, 'xxl-job-executor-sample-ai', 'AI执行器Sample', 0, NULL, GETDATE());
+INSERT INTO xxl_job_group(id, app_name, name, address_type, address_list, access_token, update_time)
+VALUES (1, 'xxl-job-executor-sample', '通用执行器Sample', 0, NULL, 'default_token', GETDATE()),
+       (2, 'xxl-job-executor-sample-ai', 'AI执行器Sample', 0, NULL, 'default_token', GETDATE());
 
 SET IDENTITY_INSERT xxl_job_group OFF;
 
 SET IDENTITY_INSERT xxl_job_info ON;
 
-INSERT INTO xxl_job_info(id, job_group, job_desc, add_time, update_time, author, alarm_email,
+INSERT INTO xxl_job_info(id, job_group, name, add_time, update_time, author, alarm_email,
                          schedule_type, schedule_conf, misfire_strategy, executor_route_strategy,
                          executor_handler, executor_param, executor_block_strategy, executor_timeout,
                          executor_fail_retry_count, glue_type, glue_source, glue_remark, glue_updatetime,
