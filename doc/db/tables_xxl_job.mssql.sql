@@ -4,7 +4,7 @@
 -- SQL Server 2012+
 --
 
-USE xxl_job;
+-- USE xxl_job;
 GO
 
 CREATE TABLE xxl_job_info
@@ -74,7 +74,7 @@ CREATE TABLE xxl_job_log
     handle_time               DATETIME2 NULL,
     handle_code               INT NOT NULL,
     handle_msg                NVARCHAR(MAX) NULL,
-    alarm_status              TINYINT NOT NULL DEFAULT 0
+    alarm_status              SMALLINT NOT NULL DEFAULT 0
 );
 GO
 
