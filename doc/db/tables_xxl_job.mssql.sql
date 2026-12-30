@@ -4,6 +4,9 @@
 -- SQL Server 2012+
 --
 
+BEGIN TRANSACTION;
+GO
+
 -- —————————————————————— job group and registry ——————————————————
 
 CREATE TABLE xxl_job_group
@@ -359,7 +362,7 @@ CREATE TABLE xxl_job_log
     handle_time               DATETIME2      DEFAULT NULL,
     handle_code               INT            NOT NULL,
     handle_msg                NVARCHAR(MAX),
-    alarm_status              TINYINT        NOT NULL DEFAULT 0,
+    alarm_status              SMALLINT       NOT NULL DEFAULT 0,
     PRIMARY KEY (id)
 );
 

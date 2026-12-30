@@ -6,10 +6,18 @@
 -- SQL Server 2012+
 --
 
-USE xxl_job;
+-- USE xxl_job;
+GO
+
+BEGIN TRANSACTION;
 GO
 
 -- —————————————————————— 结构变更 ——————————————————
+
+-- 告警状态调整为有符号类型（锁定状态使用 -1，SQL Server TINYINT 无符号）
+ALTER TABLE xxl_job_log
+    ALTER COLUMN alarm_status SMALLINT NOT NULL;
+GO
 
 -- 执行器名称长度 12 调整为 64
 ALTER TABLE xxl_job_group
@@ -20,9 +28,9 @@ GO
 DECLARE @pk_name NVARCHAR(128);
 SELECT @pk_name = name
 FROM sys.key_constraints
-WHERE parent_object_id = OBJECT_ID(N'dbo.xxl_job_registry')
+WHERE parent_object_id = OBJECT_ID(N'xxl_job_registry')
   AND type = 'PK';
-EXEC(N'ALTER TABLE dbo.xxl_job_registry DROP CONSTRAINT ' + @pk_name);
+EXEC(N'ALTER TABLE xxl_job_registry DROP CONSTRAINT ' + @pk_name);
 
 ALTER TABLE xxl_job_registry
     ALTER COLUMN id BIGINT NOT NULL;
